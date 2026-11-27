@@ -10,8 +10,8 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { ROLE_LABEL, type UserRole } from '@/types/domain';
 import {
   fetchEmployees, setEmployeeRole, setEmployeeStatus,
-  updateEmployee, deleteEmployee, createEmployeeAccount,
-  type ProfileRow, type EmployeeEdit, type NewEmployee
+  updateEmployee, deleteEmployee,
+  type ProfileRow, type EmployeeEdit
 } from './queries';
 
 /** Most powerful first, so the list reads as a ladder rather than an alphabet. */
@@ -33,7 +33,6 @@ export function EmployeesPage() {
   const [term, setTerm] = useSearchTerm();
   const [editing, setEditing] = useState<ProfileRow | null>(null);
   const [removing, setRemoving] = useState<ProfileRow | null>(null);
-  const [showHelp, setShowHelp] = useState(false);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['employees'] });
 
@@ -55,16 +54,13 @@ export function EmployeesPage() {
     mutationFn: (id: string) => deleteEmployee(id),
     onSuccess: () => { refresh(); setRemoving(null); }
   });
-  const create = useMutation({
-    mutationFn: (input: NewEmployee) => createEmployeeAccount(input),
-    // The dialog stays open on success to report whether a confirmation email
-    // was sent — closing it would swallow the one thing the admin must act on.
-    onSuccess: refresh
-  });
 
+  // Sign-in is by shared username now (sharedLogins.ts), so no email is shown
+  // or searched anywhere on this screen. Accounts are created in Supabase, not
+  // here: a login made from this page would need an email to sign in with.
   const rows = data ?? [];
   const searchable = useCallback(
-    (e: ProfileRow) => `${e.full_name} ${e.employee_id} ${e.email} ${e.role} ${e.status}`, []
+    (e: ProfileRow) => `${e.full_name} ${e.employee_id} ${e.role} ${e.status}`, []
   );
   const shown = useSearch(rows, term, searchable);
   const busy = toggle.isPending || changeRole.isPending || save.isPending || remove.isPending;
@@ -72,26 +68,19 @@ export function EmployeesPage() {
 
   return (
     <>
-      <Card
-        title="Employees"
-        aside={
-          <button type="button" className="btn btn--primary btn--small" onClick={() => setShowHelp(true)}>
-            Add employee
-          </button>
-        }
-      >
+      <Card title="Employees">
         {mutationError && <p className="banner banner--error">{friendlyError(mutationError)}</p>}
 
         <SearchInput
           value={term}
           onChange={setTerm}
-          placeholder="Search name, employee ID, email or role"
+          placeholder="Search name, employee ID or role"
           count={{ shown: shown.length, total: rows.length }}
         />
 
         <QueryState isLoading={isLoading} error={error} isEmpty={rows.length === 0}
           emptyTitle="No employees yet"
-          emptyBody="Accounts appear here as soon as someone signs up.">
+          emptyBody="Accounts appear here once they are created in Supabase.">
           {shown.length === 0 ? (
             <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-muted)' }}>
               Nothing matches “{term}”.
@@ -101,7 +90,7 @@ export function EmployeesPage() {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Name</th><th>Employee ID</th><th>Email</th><th>Role</th>
+                    <th>Name</th><th>Employee ID</th><th>Role</th>
                     <th className="num">Uploads</th><th>Created</th><th>Status</th><th />
                   </tr>
                 </thead>
@@ -110,7 +99,6 @@ export function EmployeesPage() {
                     <tr key={e.id}>
                       <td style={{ fontWeight: 600 }}>{e.full_name}</td>
                       <td className="mono">{e.employee_id}</td>
-                      <td style={{ color: 'var(--text-muted)' }}>{e.email}</td>
                       <td>
                         <span className="chip" style={{
                           background: ROLE_TONE[e.role].bg,
@@ -207,7 +195,7 @@ export function EmployeesPage() {
           }
         >
           <p style={{ margin: '0 0 12px', fontSize: 14 }}>
-            Delete the profile for <strong>{removing.full_name}</strong> ({removing.email})?
+            Delete the profile for <strong>{removing.full_name}</strong> ({removing.employee_id})?
           </p>
           <p className="banner banner--warning" style={{ margin: 0 }}>
             This removes their profile and every upload record attached to it. Their
@@ -219,102 +207,7 @@ export function EmployeesPage() {
           </p>
         </Modal>
       )}
-
-      {showHelp && (
-        <AddEmployee
-          creating={create.isPending}
-          error={create.error ? friendlyError(create.error) : undefined}
-          result={create.data ?? null}
-          onCancel={() => { create.reset(); setShowHelp(false); }}
-          onCreate={(input) => create.mutate(input)}
-        />
-      )}
     </>
-  );
-}
-
-function AddEmployee({ creating, error, result, onCancel, onCreate }: {
-  creating: boolean;
-  error?: string | undefined;
-  result: { needsConfirmation: boolean } | null;
-  onCancel: () => void;
-  onCreate: (input: NewEmployee) => void;
-}) {
-  const [form, setForm] = useState<NewEmployee>({
-    email: '', password: '', fullName: '', employeeId: ''
-  });
-  const set = <K extends keyof NewEmployee>(k: K, v: NewEmployee[K]) =>
-    setForm((f) => ({ ...f, [k]: v }));
-
-  const valid = /\S+@\S+\.\S+/.test(form.email)
-    && form.password.length >= 6
-    && form.fullName.trim().length > 0;
-
-  if (result) {
-    return (
-      <Modal title="Employee created" onClose={onCancel}
-        actions={<button type="button" className="btn btn--primary" onClick={onCancel}>Done</button>}>
-        <p style={{ margin: '0 0 12px', fontSize: 14 }}>
-          <strong>{form.fullName}</strong> now has an account and appears in the list as
-          an active employee.
-        </p>
-        {result.needsConfirmation ? (
-          <p className="banner banner--warning" style={{ margin: 0 }}>
-            <strong>They cannot sign in yet.</strong> This project requires email
-            confirmation, so Supabase has sent a link to {form.email}. They must click
-            it before the password works. If it never arrives, confirm them by hand
-            under Authentication → Users in the Supabase dashboard.
-          </p>
-        ) : (
-          <p className="banner banner--info" style={{ margin: 0 }}>
-            They can sign in immediately with the password you set.
-          </p>
-        )}
-      </Modal>
-    );
-  }
-
-  return (
-    <Modal
-      title="Add employee"
-      onClose={onCancel}
-      error={error}
-      actions={
-        <>
-          <button type="button" className="btn btn--secondary" onClick={onCancel}>Cancel</button>
-          <button type="button" className="btn btn--primary" disabled={!valid || creating}
-            onClick={() => onCreate(form)}>
-            {creating ? 'Creating…' : 'Create employee'}
-          </button>
-        </>
-      }
-    >
-      <Field label="Full name">
-        <input className="input" value={form.fullName} autoComplete="off"
-          onChange={(e) => set('fullName', e.target.value)} />
-      </Field>
-
-      <Field label="Email" hint="This is the address they sign in with. It cannot be changed here later.">
-        <input className="input" type="email" value={form.email} autoComplete="off"
-          onChange={(e) => set('email', e.target.value)} />
-      </Field>
-
-      <Field label="Password" hint="At least 6 characters. Tell them to change it after their first sign-in.">
-        <input className="input" type="text" value={form.password} autoComplete="new-password"
-          onChange={(e) => set('password', e.target.value)} />
-      </Field>
-
-      <Field label="Employee ID" hint="Optional — one is generated if you leave this blank.">
-        <input className="input mono" value={form.employeeId} autoComplete="off"
-          onChange={(e) => set('employeeId', e.target.value)} placeholder="EMP-0142" />
-      </Field>
-
-      <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-faint)', lineHeight: 1.6 }}>
-        The account is created as an <strong>employee</strong>. Promote them to
-        manager or admin from the list afterwards — a new account can never be given
-        either at creation, so a mistake here cannot hand out the keys.
-      </p>
-    </Modal>
   );
 }
 
@@ -361,10 +254,6 @@ function EditEmployee({ employee, isSelf, saving, error, onCancel, onSave }: {
       <Field label="Employee ID" hint="Must be unique across the factory.">
         <input className="input mono" value={form.employee_id}
           onChange={(e) => set('employee_id', e.target.value)} />
-      </Field>
-
-      <Field label="Email" hint="Changing a sign-in email requires the Supabase dashboard, so it is read-only here.">
-        <input className="input" value={employee.email} readOnly disabled />
       </Field>
 
       <Field label="Role">

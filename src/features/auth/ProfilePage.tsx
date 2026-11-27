@@ -8,7 +8,6 @@ export function ProfilePage() {
   const rows: [string, string][] = [
     ['Full name', profile.fullName],
     ['Employee ID', profile.employeeId],
-    ['Email', profile.email],
     ['Role', profile.role],
     ['Status', profile.status],
     ['Last sign-in', session?.user.last_sign_in_at

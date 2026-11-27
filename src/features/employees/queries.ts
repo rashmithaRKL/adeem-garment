@@ -1,6 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import { env } from '@/lib/env';
 import type { Database } from '@/types/database';
 import type { UserRole } from '@/types/domain';
 
@@ -31,59 +29,6 @@ export async function setEmployeeStatus(id: string, status: 'active' | 'disabled
 export async function setEmployeeRole(id: string, role: UserRole) {
   const { error } = await supabase.from('profiles').update({ role }).eq('id', id);
   if (error) throw error;
-}
-
-export interface NewEmployee {
-  email: string;
-  password: string;
-  fullName: string;
-  employeeId: string;
-}
-
-/**
- * Creates the account through the ordinary public sign-up endpoint, which the
- * anon key is allowed to call — no service-role key required, and no new attack
- * surface, since sign-up is already open on this project.
- *
- * The subtlety is the session. supabase.auth.signUp() signs the *new* user in and
- * would replace the admin's own session, silently demoting whoever was filling in
- * the form. So it runs on a throwaway client with persistSession off: the new
- * session exists for the length of this call, is never written to storage, and the
- * admin's session is never touched.
- *
- * full_name and employee_id ride along in user metadata because handle_new_user
- * reads them when it builds the profile row.
- */
-export async function createEmployeeAccount(input: NewEmployee): Promise<{ needsConfirmation: boolean }> {
-  const isolated = createClient(env.supabaseUrl, env.supabaseAnonKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-      // A distinct key stops GoTrue warning about two clients sharing one storage
-      // slot. Nothing is written to it — persistSession is off — but the warning
-      // fires on construction and reads like a real fault in the console.
-      storageKey: 'adeem-admin-create-user'
-    }
-  });
-
-  const { data, error } = await isolated.auth.signUp({
-    email: input.email.trim(),
-    password: input.password,
-    options: {
-      data: {
-        full_name: input.fullName.trim(),
-        employee_id: input.employeeId.trim()
-      }
-    }
-  });
-
-  if (error) throw new Error(error.message);
-  if (!data.user) throw new Error('The account was not created and no reason was given.');
-
-  // A session comes back only when the project auto-confirms. Otherwise the
-  // account exists but cannot sign in until the emailed link is clicked.
-  return { needsConfirmation: data.session === null };
 }
 
 export interface EmployeeEdit {

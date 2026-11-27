@@ -8,7 +8,7 @@ import { useAuth } from './AuthProvider';
  * than throwing the user back at a login screen they have already passed.
  */
 export function ProfileUnavailablePage({ reason }: { reason?: string }) {
-  const { session, reloadProfile, signOut } = useAuth();
+  const { reloadProfile, signOut } = useAuth();
   const [busy, setBusy] = useState(false);
 
   async function retry() {
@@ -30,8 +30,8 @@ export function ProfileUnavailablePage({ reason }: { reason?: string }) {
       <h1 style={{ fontSize: 30, margin: 0 }}>We could not load your profile</h1>
 
       <p style={{ margin: 0, maxWidth: '54ch', fontSize: 14.5, lineHeight: 1.6 }}>
-        You are signed in as <strong>{session?.user.email}</strong>, but your role could not be
-        read from the database, so nothing can be shown safely.
+        You are signed in, but your role could not be read from the database, so
+        nothing can be shown safely.
       </p>
 
       {reason && (

@@ -7,20 +7,16 @@ const MESSAGES: Record<string, string> = {
   PGRST301: 'Your session has expired. Please sign in again.',
 
   // Supabase Auth. These arrive as string codes on an AuthError, and without them
-  // the raw wording leaks through to a supervisor who cannot act on it.
-  over_email_send_rate_limit:
-    'Supabase has hit its limit on confirmation emails for now — this project uses the '
-    + 'free built-in mailer, which allows only a few per hour. Wait an hour and try again, '
-    + 'or create the account under Authentication → Users in the Supabase dashboard with '
-    + '"Auto Confirm User" ticked, which sends no email at all.',
+  // the raw wording leaks through to a supervisor who cannot act on it. Sign-in
+  // is by username, so none of these may mention an email address.
   over_request_rate_limit: 'Too many attempts in a short time. Wait a minute and try again.',
-  user_already_exists: 'An account already exists with that email address.',
-  email_exists: 'An account already exists with that email address.',
+  over_email_send_rate_limit: 'Too many attempts in a short time. Wait a minute and try again.',
+  user_already_exists: 'That account already exists.',
+  email_exists: 'That account already exists.',
   weak_password: 'That password is too weak. Use at least six characters.',
-  email_address_invalid: 'That email address is not valid.',
-  signup_disabled: 'Sign-ups are disabled for this project, so accounts must be created in the Supabase dashboard.',
   invalid_credentials: 'Incorrect username or password.',
-  email_not_confirmed: 'This account has not confirmed its email address yet, so it cannot sign in.'
+  email_not_confirmed: 'This account has not been activated yet, so it cannot sign in. '
+    + 'Ask the administrator to confirm it in the Supabase dashboard.'
 };
 
 /** Turns database, auth and parser failures into something a supervisor can act on. */
@@ -42,7 +38,7 @@ export function friendlyError(error: unknown): string {
   // "email rate limit exceeded" used to trip the file-size rule and tell an admin
   // adding an employee that their file was too large.
   if (/rate limit|too many requests/i.test(raw)) {
-    return MESSAGES.over_email_send_rate_limit!;
+    return MESSAGES.over_request_rate_limit!;
   }
   if (/already registered|already exists/i.test(raw)) {
     return MESSAGES.user_already_exists!;

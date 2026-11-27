@@ -10,8 +10,9 @@
  * That only works while every password in a list is different: if two ever
  * match, the earlier account always wins and the later one can never sign in.
  *
- * Anything containing "@" is still taken as an email, so accounts created on the
- * Employees screen keep working without being listed here.
+ * Anything containing "@" is still taken as an email, so an account added later
+ * in Supabase can sign in before it is given a username here. The app never
+ * shows an email anywhere.
  */
 const SHARED_USERNAMES: Record<string, string[]> = {
   'adeem quality dashboard': [
