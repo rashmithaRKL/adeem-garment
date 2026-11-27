@@ -31,6 +31,13 @@
   // ---------------------------------------------------------------------------
   "routes": [
     {
+      "pattern": "maduraindunil.com",
+      "zone_name": "maduraindunil.com",
+      "custom_domain": true
+    },
+    // Old staging address, kept only while links to it die out. Delete this entry
+    // and redeploy to retire it.
+    {
       "pattern": "test.maduraindunil.com",
       "zone_name": "maduraindunil.com",
       "custom_domain": true

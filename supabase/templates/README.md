@@ -94,5 +94,5 @@ If that URL ever moves, both templates need updating.
 ## Redirect target
 
 Supabase → **Authentication → URL Configuration** → Site URL must be the deployed
-app (`https://test.maduraindunil.com`), or the confirmation link will bounce
+app (`https://maduraindunil.com`), or the confirmation link will bounce
 recipients to `localhost:3000` and appear broken.
