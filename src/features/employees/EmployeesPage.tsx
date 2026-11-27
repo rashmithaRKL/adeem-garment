@@ -15,13 +15,14 @@ import {
 } from './queries';
 
 /** Most powerful first, so the list reads as a ladder rather than an alphabet. */
-const ROLES: UserRole[] = ['admin', 'manager', 'employee'];
+const ROLES: UserRole[] = ['admin', 'manager', 'employee', 'reviewer'];
 
 /** Purple is the administrator, amber the manager, blue the floor. */
 const ROLE_TONE: Record<UserRole, { bg: string; fg: string }> = {
   admin:    { bg: 'var(--purple-50)', fg: 'var(--purple-500)' },
   manager:  { bg: 'var(--amber-50)',  fg: 'var(--amber-500)' },
-  employee: { bg: 'var(--blue-50)',   fg: 'var(--blue-500)' }
+  employee: { bg: 'var(--blue-50)',   fg: 'var(--blue-500)' },
+  reviewer: { bg: 'var(--surface-muted)', fg: 'var(--text-muted)' }
 };
 
 export function EmployeesPage() {

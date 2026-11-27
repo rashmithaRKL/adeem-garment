@@ -3,7 +3,7 @@
 // re-checks identity, hash and duplicates before anything is written.
 // Deploy: supabase functions deploy process-excel
 import { corsHeaders, json } from '../_shared/cors.ts';
-import { requireCaller, serviceClient, audit } from '../_shared/auth.ts';
+import { requireCaller, canRecord, serviceClient, audit } from '../_shared/auth.ts';
 
 interface OrderFields {
   buyer: string | null;
@@ -107,6 +107,10 @@ Deno.serve(async (req) => {
 
   try {
     const caller = await requireCaller(req);
+    // Runs under the service role, so RLS cannot stop a reviewer here; this does.
+    if (!canRecord(caller.role)) {
+      return json({ error: 'This account is read-only and cannot upload files.' }, 403);
+    }
     const body = await req.json() as Payload;
 
     if (!body?.originalFilename || !body?.fileHash || !body?.archiveBase64) {

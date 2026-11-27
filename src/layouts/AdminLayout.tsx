@@ -1,4 +1,8 @@
 import { AppShell, type NavSection } from './AppShell';
+import { useIsManager } from '@/features/auth/AuthProvider';
+
+/** Screens that exist to change things; the router keeps the reviewer off them too. */
+const MANAGEMENT_ONLY = new Set(['/admin/upload', '/admin/employees', '/admin/audit-logs']);
 
 /**
  * Two groups, and the split is deliberate. "Administration" is the six screens
@@ -49,6 +53,12 @@ const titles = {
   '/admin/settings':     { title: 'Settings',             sub: 'System configuration' }
 };
 
+const readOnlySections: NavSection[] = sections.map((s) => ({
+  ...s,
+  items: s.items.filter((item) => !MANAGEMENT_ONLY.has(item.to))
+}));
+
 export function AdminLayout() {
-  return <AppShell sections={sections} titles={titles} />;
+  const canManage = useIsManager();
+  return <AppShell sections={canManage ? sections : readOnlySections} titles={titles} />;
 }

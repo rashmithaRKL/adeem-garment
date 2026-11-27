@@ -19,7 +19,7 @@ const MESSAGES: Record<string, string> = {
   weak_password: 'That password is too weak. Use at least six characters.',
   email_address_invalid: 'That email address is not valid.',
   signup_disabled: 'Sign-ups are disabled for this project, so accounts must be created in the Supabase dashboard.',
-  invalid_credentials: 'That email and password do not match an account.',
+  invalid_credentials: 'Incorrect username or password.',
   email_not_confirmed: 'This account has not confirmed its email address yet, so it cannot sign in.'
 };
 

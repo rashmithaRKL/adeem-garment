@@ -6,7 +6,7 @@ import logoUrl from '@/assets/adeem-logo.png';
 
 export function LoginPage() {
   const { session, loading, signIn } = useAuth();
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -18,7 +18,7 @@ export function LoginPage() {
     setBusy(true);
     setError('');
     try {
-      await signIn(email, password);
+      await signIn(username, password);
     } catch (err) {
       setError(friendlyError(err));
     } finally {
@@ -58,9 +58,10 @@ export function LoginPage() {
           <h2 style={{ fontSize: 32, margin: 0 }}>Sign in</h2>
           {error && <p className="banner banner--error" style={{ margin: 0 }}>{error}</p>}
           <div className="field">
-            <label htmlFor="email">Email</label>
-            <input id="email" className="input" type="email" required autoComplete="email"
-              value={email} onChange={(e) => setEmail(e.target.value)} />
+            <label htmlFor="username">Username</label>
+            <input id="username" className="input" type="text" required autoComplete="username"
+              autoCapitalize="none" spellCheck={false}
+              value={username} onChange={(e) => setUsername(e.target.value)} />
           </div>
           <div className="field">
             <label htmlFor="password">Password</label>

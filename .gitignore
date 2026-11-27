@@ -6,3 +6,4 @@ dist
 *.log
 supabase/.temp
 supabase/setup_login_accounts.sql
+supabase/adeem_quality_logins.sql

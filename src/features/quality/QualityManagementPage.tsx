@@ -6,7 +6,7 @@ import { QueryState } from '@/components/QueryState';
 import { Donut, BarChart, DefectMatrix, LineChart, seriesColor } from '@/components/charts';
 import { formatDate, formatNumber } from '@/lib/format';
 import { QUALITY_TARGET } from '@/lib/env';
-import { useAuth } from '@/features/auth/AuthProvider';
+import { useAuth, useIsManager } from '@/features/auth/AuthProvider';
 import {
   fetchQualityRecords, buildQualityMatrix, buildTrend, datasetGrain, latestDate,
   FLOOR_STAGES, DEFECT_STAGES, openingDate, openingAnchorFor,
@@ -148,6 +148,7 @@ export function QualityManagementPage() {
   const [range, setRange] = useState<QualityRange | null>(null);
   const [anchor, setAnchor] = useState<string | null>(null);
   const { profile } = useAuth();
+  const canManage = useIsManager();
 
   const records = useQuery({ queryKey: ['quality', 'records'], queryFn: fetchQualityRecords });
   const data = records.data ?? NO_RECORDS;
@@ -192,15 +193,16 @@ export function QualityManagementPage() {
 
       {/* The five quality workbooks, where the people who keep them are. Folded
           away by default: this is a reading screen, and the templates are what
-          someone needs on the day they are asked to start filing a new report. */}
-      <TemplateLibrary
+          someone needs on the day they are asked to start filing a new report.
+          Not shown to the reviewer, who files nothing. */}
+      {canManage && <TemplateLibrary
         modules={['Quality management']}
         title="Quality Excel templates"
         collapsible
         intro={'The five quality reports this screen is built from, each with its own workbook. '
           + 'Download one, fill in the shaded table, and upload it on the Upload Excel screen — '
           + 'the report is recognised from its own layout, so nothing has to be labelled.'}
-      />
+      />}
 
       <QueryState
         isLoading={records.isLoading}

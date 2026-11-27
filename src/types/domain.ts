@@ -3,15 +3,23 @@
  * screen and the writes behind them — while an admin additionally holds the
  * three things that are not delegated: accounts, roles and the audit trail.
  */
-export type UserRole = 'admin' | 'manager' | 'employee';
+export type UserRole = 'admin' | 'manager' | 'employee' | 'reviewer';
 
 /** Everyone who works on the management side, as opposed to the floor. */
 export const MANAGEMENT_ROLES: UserRole[] = ['admin', 'manager'];
 
+/**
+ * Everyone who sees the management screens. The reviewer reads all of them and
+ * writes none; the database enforces that (0015_reviewer_role.sql), the screens
+ * only stop offering buttons that would fail.
+ */
+export const READ_ALL_ROLES: UserRole[] = ['admin', 'manager', 'reviewer'];
+
 export const ROLE_LABEL: Record<UserRole, string> = {
   admin: 'Admin',
   manager: 'Manager',
-  employee: 'Employee'
+  employee: 'Employee',
+  reviewer: 'Reviewer (read only)'
 };
 export type UserStatus = 'active' | 'disabled';
 export type LineStatus = 'running' | 'behind' | 'changeover' | 'idle';

@@ -6,14 +6,16 @@ import { QueryState } from '@/components/QueryState';
 import { StatusChip } from '@/components/StatusChip';
 import { formatBytes, formatDateTime, formatNumber } from '@/lib/format';
 import { friendlyError } from '@/lib/errors';
-import { useAuth, useIsManager } from '@/features/auth/AuthProvider';
+import { useAuth, useSeesAll } from '@/features/auth/AuthProvider';
 import { downloadOriginal } from '@/features/excel/importService';
 import { fetchAllUploads, fetchMyUploads, groupByDocument } from './queries';
 import { QualityUploadsCard } from '@/features/quality/QualityUploadsCard';
 
 export function UploadHistoryPage() {
   const { profile } = useAuth();
-  const canManage = useIsManager();
+  // Whose documents this lists, not what may be done to them: the reviewer
+  // reads every upload just as management does.
+  const canManage = useSeesAll();
   const [message, setMessage] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
 

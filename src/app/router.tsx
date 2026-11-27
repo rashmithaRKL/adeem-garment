@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { RequireAuth, RequireRole, RedirectByRole } from './guards';
-import { MANAGEMENT_ROLES } from '@/types/domain';
+import { MANAGEMENT_ROLES, READ_ALL_ROLES } from '@/types/domain';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { EmployeeLayout } from '@/layouts/EmployeeLayout';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -36,9 +36,10 @@ export const router = createBrowserRouter([
       { path: '/', element: <RedirectByRole /> },
       {
         // Every /admin/* path passes through RequireRole before its layout mounts.
-        // The management side is two roles wide and they see the same screens:
-        // admin and manager differ only in what the Quality page shows them.
-        element: <RequireRole role={MANAGEMENT_ROLES} />,
+        // Admin and manager see the same screens and differ only in what the
+        // Quality page shows them. The reviewer reads the same screens but is
+        // kept off the three that exist to change things.
+        element: <RequireRole role={READ_ALL_ROLES} />,
         children: [{
           path: '/admin',
           element: <AdminLayout />,
@@ -51,13 +52,18 @@ export const router = createBrowserRouter([
             { path: 'loading-plan', element: <LoadingPlanPage /> },
             { path: 'orders', element: <OrdersPage /> },
             { path: 'analytics', element: <AnalyticsPage /> },
-            { path: 'upload', element: <UploadExcelPage /> },
             { path: 'uploads', element: <UploadsPage /> },
             { path: 'uploads/:uploadId', element: <UploadDetailPage /> },
             { path: 'history', element: <UploadHistoryPage /> },
-            { path: 'employees', element: <EmployeesPage /> },
-            { path: 'audit-logs', element: <AuditLogPage /> },
-            { path: 'settings', element: <SettingsPage /> }
+            { path: 'settings', element: <SettingsPage /> },
+            {
+              element: <RequireRole role={MANAGEMENT_ROLES} />,
+              children: [
+                { path: 'upload', element: <UploadExcelPage /> },
+                { path: 'employees', element: <EmployeesPage /> },
+                { path: 'audit-logs', element: <AuditLogPage /> }
+              ]
+            }
           ]
         }]
       },

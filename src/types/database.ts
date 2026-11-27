@@ -931,6 +931,8 @@ export interface Database {
       current_profile_id: { Args: Record<PropertyKey, never>; Returns: string };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_manager: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_reviewer: { Args: Record<PropertyKey, never>; Returns: boolean };
+      can_record: { Args: Record<PropertyKey, never>; Returns: boolean };
       register_production_line: {
         Args: { p_line_no: number; p_name?: string | null };
         Returns: string | null;
@@ -938,7 +940,7 @@ export interface Database {
     };
 
     Enums: {
-      user_role: 'admin' | 'manager' | 'employee';
+      user_role: 'admin' | 'manager' | 'employee' | 'reviewer';
       user_status: 'active' | 'disabled';
       line_status: 'running' | 'behind' | 'changeover' | 'idle';
       prod_status: 'pending' | 'in_production' | 'at_risk' | 'completed';

@@ -1,9 +1,15 @@
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-export type CallerRole = 'admin' | 'manager' | 'employee';
+export type CallerRole = 'admin' | 'manager' | 'employee' | 'reviewer';
 
 /** Admin and manager are the management side; employee is the floor. */
 export const isManager = (role: CallerRole): boolean => role === 'admin' || role === 'manager';
+
+/** Everyone who reads the whole factory: management plus the read-only reviewer. */
+export const seesAll = (role: CallerRole): boolean => isManager(role) || role === 'reviewer';
+
+/** Anyone allowed to put data in. A reviewer is read-only. */
+export const canRecord = (role: CallerRole): boolean => role !== 'reviewer';
 
 export interface Caller {
   profileId: string;

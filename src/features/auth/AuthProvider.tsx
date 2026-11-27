@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import { MANAGEMENT_ROLES, type Profile } from '@/types/domain';
+import { MANAGEMENT_ROLES, READ_ALL_ROLES, type Profile } from '@/types/domain';
+import { accountsFor } from './sharedLogins';
 
 interface AuthState {
   session: Session | null;
@@ -11,7 +12,8 @@ interface AuthState {
   /** Set when a session exists but its profile row could not be read. */
   profileError: string;
   reloadProfile: () => Promise<void>;
-  signIn: (email: string, password: string) => Promise<void>;
+  /** `login` is a username from sharedLogins.ts, or an email. */
+  signIn: (login: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -114,9 +116,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     profileError,
     reloadProfile,
-    signIn: async (email, password) => {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
+    signIn: async (login, password) => {
+      // Shaped like an AuthError so friendlyError() words it the same way.
+      const rejected = Object.assign(new Error('Invalid login credentials'), { code: 'invalid_credentials' });
+
+      // A shared username maps to several accounts; the password picks one.
+      // Only a wrong password moves on to the next account. Anything else -- a
+      // rate limit, an unconfirmed email, a dropped connection -- is the answer.
+      for (const email of accountsFor(login)) {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (!error) return;
+        const wrongPassword = error.code === 'invalid_credentials'
+          || /invalid login credentials/i.test(error.message);
+        if (!wrongPassword) throw error;
+      }
+      throw rejected;
     },
     signOut: async () => {
       resolvedFor.current = null;
@@ -142,4 +156,14 @@ export function useAuth(): AuthState {
 export function useIsManager(): boolean {
   const { profile } = useAuth();
   return profile != null && MANAGEMENT_ROLES.includes(profile.role);
+}
+
+/**
+ * True for anyone who reads the whole factory: the management side and the
+ * read-only reviewer. Use this for *what data* a screen shows; keep
+ * useIsManager() for *which buttons* it offers.
+ */
+export function useSeesAll(): boolean {
+  const { profile } = useAuth();
+  return profile != null && READ_ALL_ROLES.includes(profile.role);
 }
