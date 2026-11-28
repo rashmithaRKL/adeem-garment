@@ -38,7 +38,7 @@ export function LoginPage() {
             <img src={logoUrl} alt="Adeem Uniform" style={{ height: 34, width: 'auto', display: 'block' }} />
           </span>
           <span style={{ font: '600 15px/1.2 var(--font-heading)', letterSpacing: '.09em', textTransform: 'uppercase', opacity: .85 }}>
-            Production<br />Management
+            Quality<br />Management
           </span>
         </div>
         <div>
